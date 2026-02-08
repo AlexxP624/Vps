@@ -58,7 +58,7 @@ error() { echo -e "${RED}${BOLD}✘ $1${RESET}"; }
 
 if [ "$EUID" -ne 0 ]; then
 
-    error "This script must be run as root (use sudo)"
+    error "Ce script doit être exécuté en tant que root (utilisez sudo)."
 
     exit 1
 
@@ -68,132 +68,114 @@ PANEL_DIR="/var/www/pterodactyl"
 
 if [ ! -d "$PANEL_DIR" ]; then
 
-    error "Pterodactyl panel directory not found at $PANEL_DIR"
+    error "Répertoire du Panel Pterodactyl introuvable à l'adresse $PANEL_DIR"
 
     exit 1
 
 fi
 
-progress "Navigating to panel directory..."
+progress "Navigation vers le répertoire des panneaux..."
 
 cd "$PANEL_DIR"
 
-success "Ready in $PANEL_DIR"
+success "Prêt dans $PANEL_DIR"
 
-progress "Enabling maintenance mode..."
+progress "Activation du mode maintenance..."
 
 php artisan down >/dev/null 2>&1
 
-success "Panel is now in maintenance mode"
+success "Le Panel est désormais en mode maintenance."
 
-progress "Downloading latest Pterodactyl Panel release..."
+progress "Téléchargement de la dernière version du Panel Pterodactyl..."
 
 curl -L https://github.com/pterodactyl/panel/releases/latest/download/panel.tar.gz | tar -xzv >/dev/null 2>&1
 
-success "Latest version downloaded & extracted"
+success "Dernière version téléchargée et extraite"
 
-progress "Setting storage permissions..."
+progress "Définition des autorisations de stockage..."
 
 chmod -R 755 storage/* bootstrap/cache >/dev/null 2>&1
 
-success "Permissions updated"
+success "Autorisations mises à jour"
 
-progress "Installing/updating Composer dependencies..."
+progress "Installation/mise à jour des dépendances Composer..."
 
 composer install --no-dev --optimize-autoloader --quiet
 
-success "Dependencies installed"
+success "Dépendances installées"
 
-progress "Clearing cached views and config..."
+progress "Effacement des vues et configurations mises en cache..."
 
 php artisan view:clear >/dev/null 2>&1
 
 php artisan config:clear >/dev/null 2>&1
 
-success "Caches cleared"
+success "Caches effacées"
 
 progress "Running database migrations..."
 
 php artisan migrate --seed --force >/dev/null 2>&1
 
-success "Migrations completed"
+success "Migrations terminées"
 
-progress "Correcting file ownership..."
+progress "Correction de la propriété du fichier..."
 
 chown -R www-data:www-data "$PANEL_DIR" >/dev/null 2>&1
 
-success "Ownership set to www-data"
+success "Propriétaire défini sur www-data"
 
-progress "Restarting queue workers..."
+progress "Redémarrage des travailleurs de la file d'attente..."
 
 php artisan queue:restart >/dev/null 2>&1
 
-success "Queue workers restarted"
+success "Les travailleurs de la file d'attente ont redémarré"
 
-progress "Disabling maintenance mode..."
+progress "Désactivation du mode maintenance..."
 
 php artisan up >/dev/null 2>&1
 
-success "Panel is back online!"
+success "Le Panel est de nouveau en ligne !"
 
 # Epic Completion Screen
 
 clear
 
-echo -e "${NEON_BLUE}"
+echo -e "${NEON_PURPLE}${BOLD}       ✨ MISE À JOUR DU PANNEAU TERMINÉE ✨${RESET}\n"
 
-cat << "EOF"
+echo -e "${GLOW}${BOLD}╔═══════════════════════════════════════════════════════════════════════════╗${RESET}"
 
-   __  __      __  __      __      __   __   __   __  
+echo -e "${CYAN}${BOLD}   Votre Panel Pterodactyl fonctionne désormais avec la dernière version !${RESET}"
 
-  / _|/  \    /  |/  \    /  \    /  | /  \ /  | /  |
+echo -e "${GLOW}${BOLD}╚═══════════════════════════════════════════════════════════════════════════╝${RESET}\n"
 
- |   | /\ \  |   | /\ \  |    \  |   | |   | |  | |  |
+echo -e "${YELLOW}${BOLD}📋 Résumé de la mise à jour :${RESET}"
 
- |   | \/  | |   | \/  |  \__  \ |   | |   | |  | |  |
+echo -e "   ${NEON_GREEN}•${RESET} Mode maintenance géré automatiquement"
 
-  \__|\__/ /  \__|\__/ /  ____/  |___| |___| |__| |__|
+echo -e "   ${NEON_GREEN}•${RESET} Derniers fichiers de Panel déployés"
 
-                                                     
+echo -e "   ${NEON_GREEN}•${RESET} Autorisations et propriété corrigées"
 
-EOF
+echo -e "   ${NEON_GREEN}•${RESET} Dépendances du compositeur mises à jour"
 
-echo -e "${NEON_PURPLE}${BOLD}       ✨ PANEL UPDATE COMPLETE ✨${RESET}\n"
+echo -e "   ${NEON_GREEN}•${RESET} Caches effacées"
 
-echo -e "${GLOW}${BOLD}╔══════════════════════════════════════════════════════════╗${RESET}"
+echo -e "   ${NEON_GREEN}•${RESET} Base de données migrée en toute sécurité"
 
-echo -e "${CYAN}${BOLD}   Your Pterodactyl Panel is now running the latest version!${RESET}"
+echo -e "   ${NEON_GREEN}•${RESET} Les travailleurs de la file d'attente ont redémarré\n"
 
-echo -e "${GLOW}${BOLD}╚══════════════════════════════════════════════════════════╝${RESET}\n"
+echo -e "${YELLOW}${BOLD}🚀 Prochaines étapes :${RESET}"
 
-echo -e "${YELLOW}${BOLD}📋 Update Summary:${RESET}"
+echo -e "   ${NEON_GREEN}•${RESET} Accédez à votre Panel de configuration et vérifiez que tout fonctionne correctement."
 
-echo -e "   ${NEON_GREEN}•${RESET} Maintenance mode handled automatically"
+echo -e "   ${NEON_GREEN}•${RESET} Consultez la zone d'administration pour connaître les nouvelles fonctionnalités/le journal des modifications."
 
-echo -e "   ${NEON_GREEN}•${RESET} Latest panel files deployed"
+echo -e "   ${NEON_GREEN}•${RESET} Surveillez les serveurs et les journaux pour détecter tout problème.\n"
 
-echo -e "   ${NEON_GREEN}•${RESET} Permissions & ownership fixed"
+echo -e "${DIM}Discord : https://discord.gg/steamunlocker${RESET}\n"
 
-echo -e "   ${NEON_GREEN}•${RESET} Composer dependencies updated"
+echo -e "${GLOW}${BOLD}Profitez d'une expérience améliorée ! 🦅✨${RESET}"
 
-echo -e "   ${NEON_GREEN}•${RESET} Caches cleared"
-
-echo -e "   ${NEON_GREEN}•${RESET} Database migrated safely"
-
-echo -e "   ${NEON_GREEN}•${RESET} Queue workers restarted\n"
-
-echo -e "${YELLOW}${BOLD}🚀 Next Steps:${RESET}"
-
-echo -e "   ${NEON_GREEN}•${RESET} Visit your panel and verify everything works"
-
-echo -e "   ${NEON_GREEN}•${RESET} Check the admin area for new features/changelog"
-
-echo -e "   ${NEON_GREEN}•${RESET} Monitor servers and logs for any issues\n"
-
-echo -e "${DIM}Discord: https://discord.gg/steamunlocker${RESET}\n"
-
-echo -e "${GLOW}${BOLD}Enjoy the upgraded experience! 🦅✨${RESET}"
-
-echo -e "\n${YELLOW}Press Enter to exit...${RESET}"
+echo -e "\n${YELLOW}Appuyez sur Entrée pour quitter...${RESET}"
 
 read -r

@@ -23,7 +23,7 @@ clear
 
 # Futuristic ASCII Header
 echo -e "${NEON_PURPLE}${BOLD}             NEXT GEN ULTRA EDITION - 2025${RESET}"
-echo -e "${GLOW}       Seamless • Fast • Future-Proof Automation${RESET}"
+echo -e "${GLOW}       Automatisation transparente, rapide et évolutive${RESET}"
 echo -e "${DIM}      Discord: https://discord.gg/steamunlocker${RESET}"
 echo -e "${NEON_BLUE}══════════════════════════════════════════════════════════${RESET}\n"
 
@@ -35,14 +35,14 @@ error() { echo -e "${RED}${BOLD}✘ $1${RESET}"; }
 
 # Root Check
 if [ "$EUID" -ne 0 ]; then
-    error "This script must be run as root (use sudo)"
+    error "Ce script doit être exécuté en tant que root (utilisez sudo)."
     exit 1
 fi
 
 TARGET_DIR="/var/www/pterodactyl"
 TEMP_REPO="/tmp/alexxp62"
 
-progress "Preparing environment..."
+progress "Préparation de l'environnement..."
 
 # Clean old temp
 rm -rf "$TEMP_REPO" >/dev/null 2>&1
@@ -50,70 +50,70 @@ rm -rf "$TEMP_REPO" >/dev/null 2>&1
 # Create target
 mkdir -p "$TARGET_DIR"
 
-progress "Downloading Nebula Blueprint from repository..."
+progress "Téléchargement du plan Nebula depuis le référentiel..."
 git clone https://github.com/AlexxP62/Vps.git "$TEMP_REPO" >/dev/null 2>&1 || {
-    error "Failed to clone repository. Check internet or repo URL."
+    error "Échec de la clonage du référentiel. Vérifiez votre connexion Internet ou l'URL du référentiel."
     exit 1
 }
-success "Repository downloaded!"
+success "Référentiel téléchargé !"
 
 SOURCE_FILE="$TEMP_REPO/nebula.blueprint"
 
 if [ ! -f "$SOURCE_FILE" ]; then
-    error "nebula.blueprint not found in repository!"
+    error "nebula.blueprint introuvable dans le référentiel !"
     rm -rf "$TEMP_REPO"
     exit 1
 fi
 
-progress "Deploying nebula.blueprint to panel..."
-mv "$SOURCE_FILE" "$TARGET_DIR/" && success "Blueprint deployed to $TARGET_DIR"
+progress "Déploiement de nebula.blueprint sur le Panel..."
+mv "$SOURCE_FILE" "$TARGET_DIR/" && success "Blueprint déployé sur $TARGET_DIR"
 rm -rf "$TEMP_REPO"
 success "Cleanup complete!"
 
-progress "Checking for Blueprint framework..."
+progress "Vérification du framework Blueprint..."
 if command -v blueprint >/dev/null 2>&1; then
-    success "Blueprint tool detected!"
+    success "Outil Blueprint détecté !"
 else
-    warning "Blueprint tool not found. Installing now..."
+    warning "Outil Blueprint introuvable. Installation en cours..."
     curl -sSL https://blueprint.zip/install.sh | bash
     if command -v blueprint >/dev/null 2>&1; then
-        success "Blueprint installed successfully!"
+        success "Le plan a été installé avec succès !"
     else
-        error "Failed to install Blueprint tool."
+        error "Échec de l'installation de l'outil Blueprint."
         exit 1
     fi
 fi
 
-progress "Executing Nebula Blueprint (this may take a moment)..."
+progress "Exécution du plan Nebula (cela peut prendre un moment)..."
 cd "$TARGET_DIR"
 
 # Run with output visible for user feedback
 blueprint -i nebula.blueprint || {
-    error "Blueprint execution failed. Check logs or compatibility."
+    error "Échec de l'exécution du plan. Vérifiez les journaux ou la compatibilité."
     exit 1
 }
 
-success "Nebula Blueprint executed successfully!"
+success "Le projet Nebula a été mené à bien !"
 
 # Epic Completion Screen
 clear
 
-echo -e "${NEON_PURPLE}${BOLD}       ✨ NEBULA INSTALLATION COMPLETE ✨${RESET}\n"
+echo -e "${NEON_PURPLE}${BOLD}       ✨ INSTALLATION DE NEBULA TERMINÉE ✨${RESET}\n"
 
 echo -e "${GLOW}${BOLD}╔══════════════════════════════════════════════════════════╗${RESET}"
 echo -e "${CYAN}${BOLD}   Blueprint File:${RESET} ${WHITE}${UNDERLINE}${TARGET_DIR}/nebula.blueprint${RESET}"
 echo -e "${GLOW}${BOLD}╚══════════════════════════════════════════════════════════╝${RESET}\n"
 
-echo -e "${YELLOW}${BOLD}🚀 Next Steps:${RESET}"
-echo -e "   ${NEON_GREEN}•${RESET} Clear cache: ${BOLD}php artisan view:clear && php artisan config:clear${RESET}"
-echo -e "   ${NEON_GREEN}•${RESET} Restart queue: ${BOLD}php artisan queue:restart${RESET}"
-echo -e "   ${NEON_GREEN}•${RESET} Refresh panel in browser (Ctrl+Shift+R for hard refresh)"
-echo -e "   ${NEON_GREEN}•${RESET} Enjoy the stunning Nebula theme!${RESET}\n"
+echo -e "${YELLOW}${BOLD}🚀 Prochaines étapes :${RESET}"
+echo -e "   ${NEON_GREEN}•${RESET} Vider le cache : ${BOLD}php artisan view:clear && php artisan config:clear${RESET}"
+echo -e "   ${NEON_GREEN}•${RESET} Réinitialiser la file d'attente : ${BOLD}php artisan queue:restart${RESET}"
+echo -e "   ${NEON_GREEN}•${RESET} Actualiser le panneau dans le navigateur (Ctrl+Maj+R pour une actualisation complète)"
+echo -e "   ${NEON_GREEN}•${RESET} Profitez du superbe thème Nebula !${RESET}\n"
 
-warning "Always backup your panel before installing extensions!"
+warning "Sauvegardez toujours votre Panel avant d'installer des extensions !"
 
 echo -e "${DIM}Discord: https://discord.gg/steamunlocker${RESET}\n"
 
-echo -e "${GLOW}${BOLD}Your Pterodactyl Panel now shines with Nebula! 🌌✨${RESET}"
-echo -e "\n${YELLOW}Press Enter to exit...${RESET}"
+echo -e "${GLOW}${BOLD}Votre panneau Pterodactyl brille désormais de mille feux grâce à Nebula ! 🌌✨${RESET}"
+echo -e "\n${YELLOW}Appuyez sur Entrée pour quitter...${RESET}"
 read -r

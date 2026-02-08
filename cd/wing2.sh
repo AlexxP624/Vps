@@ -77,66 +77,66 @@ echo -e "${B_BLUE}
 ╚════════════════════════════════════════════════════════════════════════════════════╝${NC}
 "
 
-echo -e "      ${B_CYAN}${BOLD}✨ Script created & maintained by AlexxP62 ✨${NC}"
-echo -e "      ${B_PURPLE}${BOLD}📩 Discord Support: https://discord.gg/steamunlocker${NC}\n"
+echo -e "      ${B_CYAN}${BOLD}✨ Script créé et maintenu par AlexxP62 ✨${NC}"
+echo -e "      ${B_PURPLE}${BOLD}📩 Assistance Discord : https://discord.gg/steamunlocker${NC}\n"
 
 if [ "$EUID" -ne 0 ]; then
-    print_error "This script must be run as root! Use sudo."
+    print_error "Ce script doit être exécuté en tant que root ! Utilisez sudo."
     exit 1
 fi
 
-print_header "🚀 STARTING INSTALLATION 🚀"
+print_header "🚀 DÉBUT DE L'INSTALLATION 🚀"
 
 # 1. Docker
-print_header "INSTALLING DOCKER"
-print_status "Installing Docker"
+print_header "INSTALLATION DE DOCKER"
+print_status "Installation de Docker"
 curl -sSL https://get.docker.com/ | CHANNEL=stable bash
-check_success "Docker installed"
+check_success "Docker installé"
 
-print_status "Starting Docker service"
+print_status "Démarrer le service Docker"
 sudo systemctl enable --now docker > /dev/null 2>&1
-check_success "Docker service started"
+check_success "Service Docker démarré"
 
 # 2. GRUB
-print_header "⚙️ SYSTEM OPTIMIZATION"
+print_header "⚙️ OPTIMISATION DU SYSTÈME"
 if [ -f "/etc/default/grub" ]; then
-    print_status "Applying required GRUB parameters"
+    print_status "Application des paramètres GRUB requis"
     sudo sed -i 's/^GRUB_CMDLINE_LINUX_DEFAULT=.*/GRUB_CMDLINE_LINUX_DEFAULT="swapaccount=1"/' /etc/default/grub
     sudo update-grub > /dev/null 2>&1
-    check_success "GRUB optimized!" "GRUB update failed"
+    check_success "GRUB optimisé !" "Échec de la mise à jour de GRUB"
 else
-    print_info "GRUB config not found - skipping"
+    print_info "Configuration GRUB introuvable - ignorer"
 fi
 
 # 3. Wings
-print_header "🦅 INSTALLING PTERODACTYL WINGS"
-print_status "Creating configuration directory"
+print_header "🦅 INSTALLATION PTERODACTYL WINGS"
+print_status "Création du répertoire de configuration"
 sudo mkdir -p /etc/pterodactyl
-check_success "Directory created" "Failed to create directory"
+check_success "Répertoire créé" "Échec de la création du répertoire"
 
-print_status "Detecting system architecture"
+print_status "Architecture du système de détection"
 ARCH=$(uname -m)
 if [ "$ARCH" == "x86_64" ]; then
     ARCH="amd64"
 elif [ "$ARCH" == "aarch64" ]; then
     ARCH="arm64"
 else
-    print_error "Unsupported architecture: $ARCH"
+    print_error "Architecture non prise en charge : $ARCH"
     exit 1
 fi
-print_success "Detected: ${B_WHITE}$ARCH${NC}"
+print_success "Détecté : ${B_WHITE}$ARCH${NC}"
 
-print_status "Downloading latest Wings binary"
+print_status "Téléchargement du dernier binaire Wings"
 curl -L -o /usr/local/bin/wings "https://github.com/pterodactyl/wings/releases/latest/download/wings_linux_$ARCH" > /dev/null 2>&1
-check_success "Wings downloaded!" "Download failed"
+check_success "Wings téléchargées !" "Échec du téléchargement"
 
-print_status "Setting executable permissions"
+print_status "Définition des autorisations d'exécution"
 sudo chmod u+x /usr/local/bin/wings
-check_success "Permissions applied" "Permission error"
+check_success "Autorisations appliquées" "Erreur d'autorisation"
 
 # 4. Service
-print_header "🔧 CONFIGURING SYSTEMD SERVICE"
-print_status "Creating wings.service file"
+print_header "🔧 CONFIGURATION DU SERVICE SYSTEMD"
+print_status "Création du fichier wings.service"
 sudo tee /etc/systemd/system/wings.service > /dev/null <<EOF
 [Unit]
 Description=Pterodactyl Wings Daemon
@@ -153,70 +153,70 @@ Restart=on-failure
 [Install]
 WantedBy=multi-user.target
 EOF
-check_success "Service file created" "Failed to create service"
+check_success "Fichier de service créé" "Échec de la création du service"
 
-print_status "Reloading systemd daemon"
+print_status "Rechargement du deamon systemd"
 sudo systemctl daemon-reload
-check_success "Daemon reloaded" "Reload failed"
+check_success "Daemon rechargé !" "Échec du rechargement"
 
-print_status "Enabling Wings on boot"
+print_status "Activation des Wings au démarrage"
 sudo systemctl enable wings
-check_success "Wings will start on boot!" "Enable failed"
+check_success "Wings démarrera au démarrage !" "Échec de l'activation"
 
 # 5. SSL
-print_header "🔒 GENERATING SSL CERTIFICATE"
-print_status "Creating certificate directory"
+print_header "🔒 GÉNÉRATION D'UN CERTIFICAT SSL"
+print_status "Création du répertoire des certificats"
 sudo mkdir -p /etc/certs/wing
 cd /etc/certs/wing
 
-print_status "Generating self-signed certificate (10 years)"
+print_status "Génération d'un certificat auto-signé (10 ans)"
 sudo openssl req -new -newkey rsa:4096 -days 3650 -nodes -x509 \
   -subj "/CN=localhost" -keyout privkey.pem -out fullchain.pem > /dev/null 2>&1
-check_success "SSL certificate ready!" "Certificate generation failed"
+check_success "Certificat SSL prêt !" "Échec de la génération du certificat"
 
 # 6. wing helper
-print_header "🛠️ INSTALLING 'wing' HELPER COMMAND"
-print_status "Deploying quick command helper"
+print_header "🛠️ INSTALLATION DE LA COMMANDE D'AIDE « wing »"
+print_status "Déploiement de l'assistant de commande rapide"
 sudo tee /usr/local/bin/wing > /dev/null <<'EOF'
 #!/bin/bash
 echo -e "\033[0;95m\033[1m
 ╔════════════════════════════════════════════════════╗
-║               ${B_WHITE}WINGS QUICK COMMANDS${PURPLE}                ║
+║             ${B_WHITE}COMMANDES RAPIDES WINGS${PURPLE}                ║
 ╚════════════════════════════════════════════════════╝
 \033[0m"
 echo
-echo -e "\033[0;96m\033[1m🚀 Start Wings:${NC}       \033[0;92m\033[1msudo systemctl start wings\033[0m"
-echo -e "\033[0;96m\033[1m📊 Status:${NC}            \033[0;92m\033[1msudo systemctl status wings\033[0m"
-echo -e "\033[0;96m\033[1m📜 Live Logs:${NC}         \033[0;92m\033[1mjournalctl -u wings -f\033[0m"
+echo -e "\033[0;96m\033[1m🚀 Démarrer Wings :${NC}       \033[0;92m\033[1msudo systemctl start wings\033[0m"
+echo -e "\033[0;96m\033[1m📊 Statut :${NC}            \033[0;92m\033[1msudo systemctl status wings\033[0m"
+echo -e "\033[0;96m\033[1m📜 Journaux en direct :${NC}         \033[0;92m\033[1mjournalctl -u wings -f\033[0m"
 echo
-echo -e "\033[0;93m\033[1m⚠️  Important: Map port 8080 → 443 in node settings!\033[0m"
+echo -e "\033[0;93m\033[1m⚠️  Important : mappez le port 8080 → 443 dans les paramètres du nœud !\033[0m"
 echo
-echo -e "\033[0;94m\033[1m🎧 Support Discord:${NC} https://discord.gg/steamunlocker\033[0m"
+echo -e "\033[0;94m\033[1m🎧 Assistance Discord :${NC} https://discord.gg/steamunlocker\033[0m"
 echo
 EOF
 sudo chmod +x /usr/local/bin/wing
-check_success "'wing' command installed!" "Helper creation failed"
+check_success "Commande « wing » installée !" "Échec de la création de l'assistant"
 
 # Complete message
-print_header "🎉 INSTALLATION COMPLETE! 🎉"
-echo -e "${B_GREEN}      🦅 Pterodactyl Wings is fully installed and ready to fly!${NC}\n"
-echo -e "${B_WHITE}      📋 Next Steps:${NC}"
-echo -e " ${B_CYAN}      • Use auto-config below or edit config manually${NC}"
-echo -e " ${B_CYAN}      • Start Wings:${B_GREEN} sudo systemctl start wings${NC}"
-echo -e " ${B_CYAN}      • Quick help anytime:${B_GREEN} wing${NC}\n"
+print_header "🎉 INSTALLATION TERMINÉE ! 🎉"
+echo -e "${B_GREEN}      🦅 Pterodactyl Wings est entièrement installé et prêt à voler !${NC}\n"
+echo -e "${B_WHITE}      📋 Prochaines étapes :${NC}"
+echo -e " ${B_CYAN}      • Utilisez la configuration automatique ci-dessous ou modifiez la configuration manuellement.${NC}"
+echo -e " ${B_CYAN}      • Démarrer Wings :${B_GREEN} sudo systemctl start wings${NC}"
+echo -e " ${B_CYAN}      • Aide rapide à tout moment :${B_GREEN} wing${NC}\n"
 
 # Auto-config
-echo -e "${B_PURPLE}      🔧 Auto-configure Wings now?${NC}"
+echo -e "${B_PURPLE}      🔧 Configurer automatiquement Wings maintenant ?${NC}"
 read -p "$(echo -e "${B_YELLOW}      [y/N]: ${NC}")" AUTO_CONFIG
 if [[ "$AUTO_CONFIG" =~ ^[Yy]$ ]]; then
-    print_header "⚡ AUTO CONFIGURATION ⚡"
-    echo -e "${B_YELLOW}      🔑 Enter your node details from Panel → Nodes → Configuration:${NC}\n"
+    print_header "⚡ CONFIGURATION AUTOMATIQUE ⚡"
+    echo -e "${B_YELLOW}      🔑 Entrez les détails de votre nœud à partir du Panneau → Nœuds → Configuration :${NC}\n"
     read -p "$(echo -e "${B_CYAN}      UUID:${NC} ")" UUID
     read -p "$(echo -e "${B_CYAN}      Token ID:${NC} ")" TOKEN_ID
     read -p "$(echo -e "${B_CYAN}      Token:${NC} ")" TOKEN
     read -p "$(echo -e "${B_CYAN}      Panel URL[](https://...):${NC} ")" REMOTE
 
-    print_status "Saving configuration"
+    print_status "Enregistrement de la configuration"
     sudo tee /etc/pterodactyl/config.yml > /dev/null <<CFG
 debug: false
 uuid: ${UUID}
@@ -235,28 +235,27 @@ system:
     bind_port: 2022
 remote: '${REMOTE}'
 CFG
-    check_success "Config saved successfully!" "Failed to save config"
+    check_success "Configuration enregistrée avec succès !" "Échec de l'enregistrement de la configuration"
 
-    print_status "Launching Wings"
+    print_status "Lancement des Wings"
     sudo systemctl start wings
-    check_success "Wings is now LIVE! 🦅" "Failed to start Wings"
+    check_success "Wings est désormais disponible ! 🦅" "Échec du démarrage de Wings"
 
-    echo -e "\n${B_GREEN}      ✅ Auto-configuration completed!${NC}"
-    echo -e "${B_YELLOW}      Check status:${NC} ${B_GREEN}systemctl status wings${NC}"
-    echo -e "${B_YELLOW}      View logs:${NC} ${B_GREEN}journalctl -u wings -f${NC}\n"
+    echo -e "\n${B_GREEN}      ✅ Configuration automatique terminée !${NC}"
+    echo -e "${B_YELLOW}      Vérifier le statut :${NC} ${B_GREEN}systemctl status wings${NC}"
+    echo -e "${B_YELLOW}      Afficher les journaux :${NC} ${B_GREEN}journalctl -u wings -f${NC}\n"
 else
-    echo -e "\n${B_YELLOW}      ⚠️ Auto-config skipped${NC}"
-    echo -e "${B_YELLOW}      Manual steps:${NC}"
-    echo -e " ${B_GREEN}      1. Edit /etc/pterodactyl/config.yml with your node info${NC}"
-    echo -e " ${B_GREEN}      2. Run: sudo systemctl start wings${NC}\n"
+    echo -e "\n${B_YELLOW}      ⚠️ Configuration automatique ignorée${NC}"
+    echo -e "${B_YELLOW}      Étapes manuelles :${NC}"
+    echo -e " ${B_GREEN}      1. Modifiez le fichier /etc/pterodactyl/config.yml avec les informations relatives à votre nœud.${NC}"
+    echo -e " ${B_GREEN}      2. Exécutez : sudo systemctl start wings${NC}\n"
 fi
 
 # Final epic footer
 echo -e "${B_BLUE}
 ╔══════════════════════════════════════════════════════════════╗
 ║                                                              ║
-║         ${B_WHITE}${BOLD}Thank you for using MahimOp's Wings Script!${B_BLUE}         ║
-║                ${B_CYAN}${BOLD}Join the community & get support:${B_BLUE}                ║
+║         ${B_WHITE}${BOLD}Merci d'utiliser le script Wings de AlexxP62 !${B_BLUE}         ║
 ║     ${B_PURPLE}${BOLD}https://discord.gg/steamunlocker${B_BLUE}     ║
 ║                                                              ║
 ╚══════════════════════════════════════════════════════════════╝${NC}"

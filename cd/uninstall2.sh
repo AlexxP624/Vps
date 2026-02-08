@@ -39,11 +39,11 @@ clear
 # Epic Warning Header
 
 
-echo -e "${DANGER}${BOLD}                ⚡ DANGEROUS UNINSTALLER ⚡${RESET}"
+echo -e "${DANGER}${BOLD}                ⚡ DÉSINSTALLATEUR DANGEREUX ⚡${RESET}"
 
-echo -e "${NEON_PURPLE}${BOLD}                NEXT GEN ULTRA EDITION - 2025${RESET}"
+echo -e "${NEON_PURPLE}${BOLD}                NEXT GEN ULTRA EDITION - 2026${RESET}"
 
-echo -e "${GLOW}           Irreversible • Fast • Complete Removal${RESET}"
+echo -e "${GLOW}           Irréversible • Rapide • Suppression complète${RESET}"
 
 echo -e "${DIM}      Discord: https://discord.gg/steamunlocker${RESET}"
 
@@ -67,11 +67,11 @@ confirm_action() {
 
     local message="$1"
 
-    echo -e "\n${DANGER}${BOLD}DANGER ZONE${RESET}"
+    echo -e "\n${DANGER}${BOLD}ZONE DANGEREUSE${RESET}"
 
     echo -e "${YELLOW}${BOLD}   $message${RESET}\n"
 
-    read -p $'\e[93m\e[1m   Are you ABSOLUTELY sure? Type "YES" to continue: \e[0m' -r REPLY
+    read -p $'\e[93m\e[1m   Êtes-vous ABSOLUMENT sûr ? Tapez « YES » pour continuer : \e[0m' -r REPLY
 
     echo
 
@@ -81,7 +81,7 @@ confirm_action() {
 
     else
 
-        echo -e "${GREEN}${BOLD}   Operation cancelled safely.${RESET}\n"
+        echo -e "${GREEN}${BOLD}   Opération annulée en toute sécurité.${RESET}\n"
 
         return 1
 
@@ -93,19 +93,19 @@ confirm_action() {
 
 cleanup_nginx() {
 
-    progress "Cleaning Pterodactyl Nginx configurations..."
+    progress "Nettoyage des configurations Nginx de Pterodactyl..."
 
-    rm -f /etc/nginx/sites-enabled/pterodactyl.conf 2>/dev/null && success "Removed sites-enabled config"
+    rm -f /etc/nginx/sites-enabled/pterodactyl.conf 2>/dev/null && success "Suppression de la configuration des sites activés"
 
-    rm -f /etc/nginx/sites-available/pterodactyl.conf 2>/dev/null && success "Removed sites-available config"
+    rm -f /etc/nginx/sites-available/pterodactyl.conf 2>/dev/null && success "Suppression de la configuration des sites disponibles"
 
-    rm -f /etc/nginx/conf.d/pterodactyl.conf 2>/dev/null && success "Removed conf.d config"
+    rm -f /etc/nginx/conf.d/pterodactyl.conf 2>/dev/null && success "Suppression de la configuration conf.d"
 
     
 
     if command -v nginx >/dev/null 2>&1; then
 
-        systemctl restart nginx >/dev/null 2>&1 && success "Nginx restarted"
+        systemctl restart nginx >/dev/null 2>&1 && success "Nginx redémarré"
 
     fi
 
@@ -115,19 +115,19 @@ cleanup_nginx() {
 
 uninstall_panel() {
 
-    echo -e "${NEON_PURPLE}${BOLD}╔════════════════════════════════════════╗${RESET}"
+    echo -e "${NEON_PURPLE}${BOLD}╔═══════════════════════════════════════════════╗${RESET}"
 
-    echo -e "${NEON_PURPLE}${BOLD}║     UNINSTALLING PTERODACTYL PANEL      ║${RESET}"
+    echo -e "${NEON_PURPLE}${BOLD}║     DÉSINSTALLATION DU PANEL PTERODACTYL      ║${RESET}"
 
-    echo -e "${NEON_PURPLE}${BOLD}╚════════════════════════════════════════╝${RESET}\n"
+    echo -e "${NEON_PURPLE}${BOLD}╚═══════════════════════════════════════════════╝${RESET}\n"
 
-    if ! confirm_action "This will PERMANENTLY delete the Panel, database, and all servers."; then
+    if ! confirm_action "Cela supprimera DEFINITIVEMENT le panneau, la base de données et tous les serveurs."; then
 
         return
 
     fi
 
-    progress "Stopping queue worker..."
+    progress "Arrêt du travailleur de file d'attente..."
 
     systemctl stop pteroq.service 2>/dev/null || true
 
@@ -137,21 +137,21 @@ uninstall_panel() {
 
     systemctl daemon-reload
 
-    success "Queue worker removed"
+    success "Ouvrier de file d'attente supprimé"
 
-    progress "Removing cron job..."
+    progress "Suppression de la tâche cron..."
 
     (crontab -l 2>/dev/null | grep -v '/var/www/pterodactyl/artisan schedule:run') | crontab - 2>/dev/null || true
 
-    success "Cron job cleared"
+    success "Tâche Cron supprimée"
 
-    progress "Deleting panel files..."
+    progress "Suppression des fichiers du Panel..."
 
     rm -rf /var/www/pterodactyl
 
-    success "Panel directory removed"
+    success "Répertoire des panneaux supprimé"
 
-    progress "Dropping database and user..."
+    progress "Suppression de la base de données et de l'utilisateur..."
 
     mysql -e "DROP DATABASE IF EXISTS panel;" 2>/dev/null || true
 
@@ -159,11 +159,11 @@ uninstall_panel() {
 
     mysql -e "FLUSH PRIVILEGES;" 2>/dev/null || true
 
-    success "Database cleaned"
+    success "Base de données nettoyée"
 
     cleanup_nginx
 
-    echo -e "\n${GREEN}${BOLD}✓ Pterodactyl Panel completely uninstalled!${RESET}\n"
+    echo -e "\n${GREEN}${BOLD}✓ Pterodactyl Panel complètement désinstallé !${RESET}\n"
 
 }
 
@@ -171,19 +171,19 @@ uninstall_panel() {
 
 uninstall_wings() {
 
-    echo -e "${NEON_PURPLE}${BOLD}╔════════════════════════════════════════╗${RESET}"
+    echo -e "${NEON_PURPLE}${BOLD}╔════════════════════════════════════════════════╗${RESET}"
 
-    echo -e "${NEON_PURPLE}${BOLD}║      UNINSTALLING PTERODACTYL WINGS     ║${RESET}"
+    echo -e "${NEON_PURPLE}${BOLD}║      DÉSINSTALLATION DES WINGS PTERODACTYL     ║${RESET}"
 
-    echo -e "${NEON_PURPLE}${BOLD}╚════════════════════════════════════════╝${RESET}\n"
+    echo -e "${NEON_PURPLE}${BOLD}╚════════════════════════════════════════════════╝${RESET}\n"
 
-    if ! confirm_action "This will PERMANENTLY delete Wings and all server data/volumes."; then
+    if ! confirm_action "Cela supprimera DEFINITIVEMENT Wings et toutes les données/volumes du serveur."; then
 
         return
 
     fi
 
-    progress "Stopping Wings service..."
+    progress "Arrêt du service Wings..."
 
     systemctl stop wings 2>/dev/null || true
 
@@ -193,17 +193,17 @@ uninstall_wings() {
 
     systemctl daemon-reload
 
-    success "Wings service removed"
+    success "Service Wings supprimé"
 
-    progress "Deleting Wings data..."
+    progress "Suppression des données Wings..."
 
     rm -rf /etc/pterodactyl /var/lib/pterodactyl /var/log/pterodactyl
 
     rm -f /usr/local/bin/wings /usr/local/bin/wing
 
-    success "All Wings files removed"
+    success "Tous les fichiers Wings supprimés"
 
-    echo -e "\n${GREEN}${BOLD}✓ Pterodactyl Wings completely uninstalled!${RESET}\n"
+    echo -e "\n${GREEN}${BOLD}✓ Wings pterodactyl complètement désinstallées !${RESET}\n"
 
 }
 
@@ -211,13 +211,13 @@ uninstall_wings() {
 
 uninstall_both() {
 
-    echo -e "${DANGER}${BOLD}╔══════════════════════════════════════════════════╗${RESET}"
+    echo -e "${DANGER}${BOLD}╔══════════════════════════════════════════════════════╗${RESET}"
 
-    echo -e "${DANGER}${BOLD}║         NUCLEAR OPTION: PANEL + WINGS             ║${RESET}"
+    echo -e "${DANGER}${BOLD}║         OPTION NUCLÉAIRE : PANEL + WINGS             ║${RESET}"
 
-    echo -e "${DANGER}${BOLD}╚══════════════════════════════════════════════════╝${RESET}\n"
+    echo -e "${DANGER}${BOLD}╚══════════════════════════════════════════════════════╝${RESET}\n"
 
-    if ! confirm_action "This will ERASE EVERYTHING: Panel, Wings, databases, servers."; then
+    if ! confirm_action "Cela EFFACERA TOUT : panneau, ailes, bases de données, serveurs."; then
 
         return
 
@@ -227,7 +227,7 @@ uninstall_both() {
 
     uninstall_wings
 
-    echo -e "${GREEN}${BOLD}✓ Full Pterodactyl system has been obliterated.${RESET}\n"
+    echo -e "${GREEN}${BOLD}✓ Le système Pterodactyl complet a été détruit.${RESET}\n"
 
 }
 
@@ -237,27 +237,27 @@ show_menu() {
 
     clear
 
-    echo -e "${DANGER}${BOLD}                PTERODACTYL UNINSTALLER${RESET}"
+    echo -e "${DANGER}${BOLD}                DÉSINSTALLATEUR DE PTERODACTYL${RESET}"
 
     echo -e "${NEON_PURPLE}${BOLD}                  NEXT GEN ULTRA EDITION${RESET}\n"
 
     echo -e "${GLOW}${BOLD}╔══════════════════════════════════════════════════╗${RESET}"
 
-    echo -e "${CYAN}${BOLD}   Select Removal Option:${RESET}"
+    echo -e "${CYAN}${BOLD}   Sélectionnez l'option de suppression :${RESET}"
 
     echo -e "${GLOW}${BOLD}╠══════════════════════════════════════════════════╣${RESET}"
 
-    echo -e "${YELLOW}   ${GREEN}${BOLD}1)${RESET} ${WHITE}Uninstall Panel Only${RESET}"
+    echo -e "${YELLOW}   ${GREEN}${BOLD}1)${RESET} ${WHITE}Désinstaller uniquement le Panel${RESET}"
 
-    echo -e "${YELLOW}   ${GREEN}${BOLD}2)${RESET} ${WHITE}Uninstall Wings Only${RESET}"
+    echo -e "${YELLOW}   ${GREEN}${BOLD}2)${RESET} ${WHITE}Désinstaller Wings uniquement${RESET}"
 
-    echo -e "${YELLOW}   ${GREEN}${BOLD}3)${RESET} ${WHITE}Uninstall Panel + Wings (Nuclear)${RESET}"
+    echo -e "${YELLOW}   ${GREEN}${BOLD}3)${RESET} ${WHITE}Désinstaller Panel + Wings (NucleaDésinstaller Panel + Wings (Nucléaire)${RESET}"
 
-    echo -e "${YELLOW}   ${RED}${BOLD}0)${RESET} ${WHITE}Exit Uninstaller${RESET}"
+    echo -e "${YELLOW}   ${RED}${BOLD}0)${RESET} ${WHITE}Quitter le programme de désinstallation${RESET}"
 
     echo -e "${GLOW}${BOLD}╚══════════════════════════════════════════════════╝${RESET}\n"
 
-    danger "All actions are IRREVERSIBLE. Data will be permanently deleted!"
+    danger "Toutes les actions sont IRRÉVERSIBLES. Les données seront définitivement supprimées !"
 
     echo -e "${DIM}Discord: https://discord.gg/steamunlocker${RESET}\n"
 
@@ -269,7 +269,7 @@ while true; do
 
     show_menu
 
-    read -p $'\e[93m\e[1mChoose option [0-3]: \e[0m' choice
+    read -p $'\e[93m\e[1mChoisissez l\'option [0-3]: \e[0m' choice
 
     echo
 
@@ -283,7 +283,7 @@ while true; do
 
         0) 
 
-            echo -e "${GREEN}${BOLD}Exiting uninstaller safely. Goodbye!${RESET}\n"
+            echo -e "${GREEN}${BOLD}Quitter le programme de désinstallation en toute sécurité. Au revoir !${RESET}\n"
 
             exit 0
 
@@ -291,7 +291,7 @@ while true; do
 
         *) 
 
-            error "Invalid choice! Please select 0–3."
+            error "Choix invalide ! Veuillez sélectionner 0–3."
 
             sleep 2
 
@@ -299,7 +299,7 @@ while true; do
 
     esac
 
-    echo -e "${YELLOW}Press Enter to return to menu...${RESET}"
+    echo -e "${YELLOW}Appuyez sur Entrée pour revenir au menu...${RESET}"
 
     read -r
 
